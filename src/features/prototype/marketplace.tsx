@@ -335,7 +335,7 @@ export function JobsPage() {
                   {pagination.items.map((job, index) => (
                     <Fragment key={job.id}>
                       <JobCard job={job} saved={savedIds?.has(job.id)} />
-                      {index === Math.min(1, pagination.items.length - 1) &&
+                      {index === Math.min(2, pagination.items.length - 1) &&
                         (!person || person.role === "employer") && <PromoBanner />}
                     </Fragment>
                   ))}
