@@ -2707,3 +2707,60 @@ header [aria-label="Główna nawigacja"] a.dr-cta {
 .prototype-map clipPath path {
   stroke: none;
 }
+
+/* active filter tags above the list: outline only */
+.pp-active-filters .pp-filter-chip.pp-filter-chip {
+  border: 1px solid #c9cdca;
+  background: none;
+  box-shadow: none;
+  color: #161716;
+  transform: none;
+}
+.pp-active-filters .pp-filter-chip.pp-filter-chip:hover {
+  border-color: #161716;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.pp-active-filters .pp-filter-chip.pp-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+.pp-active-filters .pp-filter-chip.pp-filter-chip svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+/* number of chosen filters, next to the panel heading */
+.fp-panel .fp-h h2 {
+  flex: 0 1 auto;
+}
+.fp-panel .fp-total {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #161716;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fp-panel .fp-h .fp-clr {
+  margin-left: auto;
+}

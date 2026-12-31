@@ -9,7 +9,6 @@ type ListKey = "function" | "skills" | "remote" | "seniority" | "contract" | "lo
 type Option = { value: string; label: string; count: number };
 
 const VISIBLE = 5;
-const money = (value: number) => value.toLocaleString("pl-PL");
 const selectedOf = (filters: JobFilters, key: ListKey) => filters[key]?.split(",") ?? [];
 const matches = (text: string, needle: string) =>
   text.toLocaleLowerCase("pl").includes(needle.trim().toLocaleLowerCase("pl"));
@@ -17,14 +16,12 @@ const matches = (text: string, needle: string) =>
 function Section({
   title,
   count,
-  summary,
   defaultOpen,
   forceOpen,
   children,
 }: {
   title: string;
   count: number;
-  summary: string;
   defaultOpen?: boolean;
   forceOpen: boolean;
   children: ReactNode;
@@ -44,7 +41,6 @@ function Section({
         >
           {title}
           {count > 0 && <span className="fp-n">{count}</span>}
-          {!expanded && <span className="fp-as">{summary}</span>}
           <ChevronDown className="chev" aria-hidden="true" />
         </button>
       </h3>
@@ -321,20 +317,9 @@ export function JobFiltersForm({
   const salaryCount = Number(Boolean(filters.salaryMin)) + Number(Boolean(filters.salaryMax));
   const chosen =
     salaryCount + groups.reduce((sum, [key]) => sum + selectedOf(filters, key).length, 0);
-  const salarySummary = filters.salaryMin
-    ? `od ${money(filters.salaryMin)} zł`
-    : filters.salaryMax
-      ? `do ${money(filters.salaryMax)} zł`
-      : "Dowolne";
 
   const salary = (!searching || matches("Wynagrodzenie", needle)) && (
-    <Section
-      key="salary"
-      title="Wynagrodzenie"
-      count={salaryCount}
-      summary={salarySummary}
-      forceOpen={searching}
-    >
+    <Section key="salary" title="Wynagrodzenie" count={salaryCount} forceOpen={searching}>
       <Salary jobs={jobs} min={filters.salaryMin} max={filters.salaryMax} onChange={onChange} />
     </Section>
   );
@@ -367,9 +352,6 @@ export function JobFiltersForm({
         key={key}
         title={title}
         count={selected.length}
-        summary={
-          selected.map((value) => labels[value as keyof typeof labels]).join(", ") || "Dowolne"
-        }
         defaultOpen={defaultOpen}
         forceOpen={searching}
       >
@@ -428,8 +410,13 @@ export function JobFiltersForm({
       <div className="fp-h">
         <h2>Filtry</h2>
         {chosen > 0 && (
+          <span className="fp-total" aria-label={`Wybrane filtry: ${chosen}`}>
+            {chosen}
+          </span>
+        )}
+        {chosen > 0 && (
           <button type="button" className="fp-clr" onClick={onReset}>
-            Wyczyść <b aria-hidden="true">{chosen}</b>
+            Wyczyść
           </button>
         )}
       </div>
