@@ -2764,3 +2764,24 @@ header [aria-label="Główna nawigacja"] a.dr-cta {
 .fp-panel .fp-h .fp-clr {
   margin-left: auto;
 }
+
+/* only two offers: the featured one sits beside the other instead of taking the whole row */
+.pp-job-list.dr-pair .pp-job-card.dr-featured {
+  grid-column: auto;
+}
+.pp-job-list.dr-pair .pp-job-card .dr-card {
+  height: 100%;
+}
+
+/* the offers start level with the top of the map, below the height of the area switch */
+.dr-mapcol > .pp-results-controls.dr-scope {
+  height: 48px;
+}
+@media (min-width: 768px) {
+  .prototype-map-layout .prototype-panel {
+    margin-top: 60px;
+  }
+}
+.prototype-map-layout .prototype-panel .dr-maplist {
+  margin-top: 0;
+}

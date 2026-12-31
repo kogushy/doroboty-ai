@@ -85,7 +85,6 @@ function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
     else groups.set(group.key, { ...group, jobs: [x] });
   }
   const current = selected ? groups.get(selected) : undefined;
-  const job = current?.jobs[0];
   const pin = (
     group: ReturnType<typeof mapGroup> & { jobs: JobWithCompany[] },
     position: CSSProperties,
@@ -155,22 +154,6 @@ function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
         </div>
       </div>
       <div className="prototype-panel">
-        {job ? (
-          <>
-            <h2>{job.title}</h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Oferty w tej lokalizacji: {current!.jobs.length}
-            </p>
-            <p className="my-3">
-              {job.company.name} · {job.locations.join(" / ")}
-            </p>
-            <Link to={`/oferty/${job.slug}`} className={buttonVariants({ variant: "outline" })}>
-              Zobacz rolę
-            </Link>
-          </>
-        ) : (
-          <p>Wybierz znacznik, aby zobaczyć ofertę.</p>
-        )}
         <ul className="dr-maplist">
           {jobs.map((x) => (
             <li key={x.id}>
@@ -408,7 +391,13 @@ export function JobsPage() {
               <LocalMap jobs={jobs} />
             ) : (
               <>
-                <div className={cn("pp-job-list", view === "rows" && "dr-rows")}>
+                <div
+                  className={cn(
+                    "pp-job-list",
+                    view === "rows" && "dr-rows",
+                    pagination.items.length === 2 && "dr-pair",
+                  )}
+                >
                   {pagination.items.map((job, index) => (
                     <Fragment key={job.id}>
                       <JobCard job={job} saved={savedIds?.has(job.id)} />

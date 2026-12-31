@@ -260,11 +260,11 @@ test("map, hash deep links and unknown records work without external requests", 
   });
   await page.goto("/#/oferty?view=map");
   await page
-    .getByRole("region", { name: "Mapa ofert w Polsce" })
+    .getByRole("region", { name: "Mapa ofert: Polska" })
     .getByRole("button")
     .first()
     .click();
-  await page.getByRole("link", { name: "Zobacz rolę", exact: true }).click();
+  await page.locator(".dr-maplist li a[data-here]").first().click();
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.screenshot({ path: "artifacts/job-desktop.png", fullPage: true });
