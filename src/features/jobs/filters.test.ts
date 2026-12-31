@@ -70,4 +70,14 @@ describe("multiple choice and salary filters", () => {
       true,
     );
   });
+
+  it("keeps offers with any of the selected skills", () => {
+    const matched = filterJobs(items(), parseJobFilters({ skills: "Python,Figma" }));
+    expect(matched.map((job) => job.slug).sort()).toEqual([
+      "machine-learning-engineer",
+      "senior-product-designer-ai",
+      "staff-ai-engineer",
+    ]);
+    expect(parseJobFilters({ skills: "Cobol" })).toEqual({ page: 1 });
+  });
 });

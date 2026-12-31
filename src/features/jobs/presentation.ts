@@ -25,7 +25,6 @@ export const seniorityLabels = {
   junior: "Junior",
   mid: "Mid",
   senior: "Senior",
-  lead: "Lead",
 } as const;
 
 export const contractLabels = {

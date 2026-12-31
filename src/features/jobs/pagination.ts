@@ -20,12 +20,16 @@ export function paginateJobs<T>(jobs: T[], requestedPage: number) {
   };
 }
 
-export function jobListingHref(filters: JobFilters, page = 1, view: "list" | "map" = "list") {
+/** "tiles" is the default two-column view, "rows" one offer per line. */
+export type ListingView = "tiles" | "rows" | "map";
+
+export function jobListingHref(filters: JobFilters, page = 1, view: ListingView = "tiles") {
   const query = new URLSearchParams();
   for (const key of [
     "query",
     "category",
     "function",
+    "skills",
     "remote",
     "seniority",
     "contract",
@@ -35,8 +39,8 @@ export function jobListingHref(filters: JobFilters, page = 1, view: "list" | "ma
   ] as const) {
     if (filters[key]) query.set(key, String(filters[key]));
   }
-  if (view === "map") query.set("view", "map");
-  else if (page > 1) query.set("page", String(page));
+  if (view !== "tiles") query.set("view", view);
+  if (view !== "map" && page > 1) query.set("page", String(page));
   return query.size ? `/oferty?${query}` : "/oferty";
 }
 

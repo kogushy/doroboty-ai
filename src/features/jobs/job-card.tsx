@@ -8,6 +8,7 @@ import { categoryLabels, functionLabels, remoteLabels, seniorityLabels } from ".
 import { CompanyLogo } from "./company-logo";
 import { CategoryMark } from "@/features/public/category-mark";
 import { CardPay } from "./card-pay";
+import { CardTitle } from "./card-title";
 import { jobSkills } from "./skills";
 import { SkillList } from "./skill-list";
 /** Promotion is simulated: the data has no paid-listing flag. */
@@ -30,11 +31,7 @@ export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }
         <CompanyLogo company={job.company} />
         <div className="dr-head">
           <div className="dr-title">
-            <h3 className="pp-job-title">
-              <Link to={`/oferty/${job.slug}`} title={job.title}>
-                {job.title}
-              </Link>
-            </h3>
+            <CardTitle title={job.title} to={`/oferty/${job.slug}`} />
             {featured && <span className="dr-flag">Wyróżnione</span>}
           </div>
           <p className="dr-co">

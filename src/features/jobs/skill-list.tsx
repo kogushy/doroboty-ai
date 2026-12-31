@@ -11,12 +11,13 @@ export function SkillList({ skills, label }: { skills: string[]; label: string }
     const fit = () => {
       const items = [...element.querySelectorAll<HTMLElement>("[data-skill]")];
       const rest = element.querySelector<HTMLElement>(".dr-rest");
+      const counter = rest?.querySelector("button");
       let count = items.length;
       const apply = () => {
         items.forEach((item, index) => (item.hidden = index >= count));
         if (rest) {
           rest.hidden = count === items.length;
-          rest.textContent = `+${items.length - count}`;
+          if (counter) counter.textContent = `+${items.length - count}`;
         }
       };
       apply();
@@ -24,6 +25,8 @@ export function SkillList({ skills, label }: { skills: string[]; label: string }
         count -= 1;
         apply();
       }
+      // The tooltip opens under "+N", not at the start of the row.
+      if (rest) element.parentElement?.style.setProperty("--rest", `${rest.offsetLeft}px`);
       setShown(count);
     };
     fit();
@@ -32,14 +35,22 @@ export function SkillList({ skills, label }: { skills: string[]; label: string }
     return () => observer.disconnect();
   }, [skills]);
 
+  const hidden = skills.slice(shown);
   return (
-    <ul className="pp-job-tags dr-skills" aria-label={label} ref={list}>
-      {skills.map((skill) => (
-        <li key={skill} data-skill>
-          <span>{skill}</span>
+    <div className="dr-skillbox">
+      <ul className="pp-job-tags dr-skills" aria-label={label} ref={list}>
+        {skills.map((skill) => (
+          <li key={skill} data-skill>
+            <span>{skill}</span>
+          </li>
+        ))}
+        <li className="dr-rest">
+          <button type="button" aria-label={`Pozostałe umiejętności: ${hidden.join(", ")}`} />
         </li>
-      ))}
-      <li className="dr-rest" title={skills.slice(shown).join(", ")} />
-    </ul>
+      </ul>
+      <span className="dr-tip" aria-hidden="true">
+        {hidden.join(", ")}
+      </span>
+    </div>
   );
 }

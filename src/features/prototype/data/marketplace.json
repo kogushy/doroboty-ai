@@ -74,7 +74,7 @@
         "latitude": 50.0647,
         "longitude": 19.945
       },
-      "seniority": "lead",
+      "seniority": "senior",
       "contract": "b2b",
       "salaryMin": 30000,
       "salaryMax": 39000,
@@ -155,7 +155,7 @@
         "latitude": 52.0693,
         "longitude": 19.4803
       },
-      "seniority": "lead",
+      "seniority": "senior",
       "contract": "employment",
       "salaryMin": 65000,
       "salaryMax": 82000,

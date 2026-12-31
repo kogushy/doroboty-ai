@@ -10,3 +10,6 @@ export const jobSkills: Record<string, string[]> = {
   "growth-lead-ai-products": ["Growth B2B", "Eksperymenty", "Analityka", "CRM"],
   "machine-learning-engineer": ["Python", "SQL", "scikit-learn", "pandas", "API"],
 };
+
+/** Every skill that can be picked in the filters. */
+export const allSkills = [...new Set(Object.values(jobSkills).flat())] as [string, ...string[]];

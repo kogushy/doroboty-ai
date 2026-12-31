@@ -1,15 +1,22 @@
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { jobListingHref, paginationNumbers, type paginateJobs } from "@/features/jobs/pagination";
+import {
+  jobListingHref,
+  paginationNumbers,
+  type ListingView,
+  type paginateJobs,
+} from "@/features/jobs/pagination";
 import type { JobFilters } from "@/features/jobs/types";
 
 export function JobPagination({
   pagination,
   filters,
+  view,
 }: {
   pagination: ReturnType<typeof paginateJobs>;
   filters: JobFilters;
+  view?: ListingView;
 }) {
   const { page, totalPages, total, start, end } = pagination;
   if (!total) return null;
@@ -23,7 +30,7 @@ export function JobPagination({
           {page > 1 ? (
             <Link
               rel="prev"
-              to={jobListingHref(filters, page - 1)}
+              to={jobListingHref(filters, page - 1, view)}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <ChevronLeft aria-hidden="true" /> Poprzednia
@@ -50,7 +57,7 @@ export function JobPagination({
               ) : (
                 <Link
                   key={number}
-                  to={jobListingHref(filters, number)}
+                  to={jobListingHref(filters, number, view)}
                   aria-label={`Strona ${number}`}
                   aria-current={page === number ? "page" : undefined}
                   className={buttonVariants({
@@ -67,7 +74,7 @@ export function JobPagination({
           {page < totalPages ? (
             <Link
               rel="next"
-              to={jobListingHref(filters, page + 1)}
+              to={jobListingHref(filters, page + 1, view)}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Następna <ChevronRight aria-hidden="true" />

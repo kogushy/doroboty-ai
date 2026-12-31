@@ -2,9 +2,10 @@ import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, MapPin, Search, X } from "lucide-react";
 import { filterJobs, isMonthlyPln } from "./filters";
 import { contractLabels, functionLabels, remoteLabels, seniorityLabels } from "./presentation";
+import { allSkills } from "./skills";
 import type { JobFilters, JobWithCompany } from "./types";
 
-type ListKey = "function" | "remote" | "seniority" | "contract" | "location";
+type ListKey = "function" | "skills" | "remote" | "seniority" | "contract" | "location";
 type Option = { value: string; label: string; count: number };
 
 const VISIBLE = 5;
@@ -81,17 +82,28 @@ function Checks({
   );
 }
 
-function Cities({
+/** Search field with a multi-select list, and the picked values as removable tags below. */
+function Combo({
+  icon,
+  label,
+  removeLabel,
   options,
   selected,
+  tags = selected,
   toggle,
 }: {
+  icon: ReactNode;
+  label: string;
+  removeLabel: string;
   options: Option[];
   selected: string[];
+  /** Picked values with no other visible control. */
+  tags?: string[];
   toggle: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
+  const found = options.filter((option) => matches(option.label, text));
   return (
     <div
       className="fp-cb"
@@ -106,10 +118,10 @@ function Cities({
       }}
     >
       <div className="fp-field">
-        <MapPin aria-hidden="true" />
+        {icon}
         <input
-          aria-label="Wpisz miasto"
-          placeholder="Wpisz miasto"
+          aria-label={label}
+          placeholder={label}
           value={text}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
@@ -122,23 +134,24 @@ function Cities({
       </div>
       {open && (
         <div className="fp-lb" tabIndex={-1}>
-          <Checks
-            options={options.filter((option) => matches(option.label, text))}
-            selected={selected}
-            toggle={toggle}
-          />
+          {found.length ? (
+            <Checks options={found} selected={selected} toggle={toggle} />
+          ) : (
+            <p className="fp-none">Brak wyników dla „{text.trim()}”</p>
+          )}
         </div>
       )}
-      {selected.length > 0 && (
+      {tags.length > 0 && (
         <div className="fp-sel">
-          {selected.map((city) => (
+          {tags.map((value) => (
             <button
               type="button"
-              key={city}
-              aria-label={`Usuń miasto ${city}`}
-              onClick={() => toggle(city)}
+              key={value}
+              aria-label={`${removeLabel} ${value}`}
+              onClick={() => toggle(value)}
             >
-              {city} <X aria-hidden="true" />
+              {options.find((option) => option.value === value)?.label ?? value}{" "}
+              <X aria-hidden="true" />
             </button>
           ))}
         </div>
@@ -147,6 +160,32 @@ function Cities({
   );
 }
 
+function Chips({
+  options,
+  selected,
+  toggle,
+}: {
+  options: Option[];
+  selected: string[];
+  toggle: (value: string) => void;
+}) {
+  return (
+    <div className="fp-chips">
+      {options.map((option) => (
+        <button
+          type="button"
+          key={option.value}
+          className="fp-chip"
+          aria-label={option.label}
+          aria-pressed={selected.includes(option.value)}
+          onClick={() => toggle(option.value)}
+        >
+          {option.label} <small aria-hidden="true">{option.count}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
 function Salary({
   jobs,
   min,
@@ -206,7 +245,7 @@ function Salary({
             min={0}
             max={ceiling}
             step={1000}
-            aria-label={edge === "min" ? "Widełki od, suwak" : "Widełki do, suwak"}
+            aria-label={edge === "min" ? "Wynagrodzenie od, suwak" : "Wynagrodzenie do, suwak"}
             value={draft[edge]}
             onChange={(event) => setDraft({ ...draft, [edge]: Number(event.target.value) })}
             onPointerUp={commit}
@@ -249,7 +288,7 @@ export function JobFiltersForm({
   onReset: () => void;
 }) {
   const [needle, setNeedle] = useState("");
-  const [all, setAll] = useState(false);
+  const [showAll, setShowAll] = useState<ListKey[]>([]);
   const searching = needle.trim() !== "";
 
   function options(key: ListKey, labels: Record<string, string>): Option[] {
@@ -271,11 +310,12 @@ export function JobFiltersForm({
     ...new Set([...jobs.flatMap((x) => x.locations), ...selectedOf(filters, "location")]),
   ];
   const groups = [
-    ["function", "Rola / stanowisko", functionLabels, true],
     ["location", "Lokalizacja", Object.fromEntries(cities.map((city) => [city, city])), true],
     ["remote", "Tryb pracy", remoteLabels, true],
-    ["seniority", "Poziom", seniorityLabels, true],
     ["contract", "Umowa", contractLabels, false],
+    ["function", "Rola / stanowisko", functionLabels, true],
+    ["seniority", "Poziom", seniorityLabels, true],
+    ["skills", "Umiejętności i stack", Object.fromEntries(allSkills.map((x) => [x, x])), true],
   ] as const;
 
   const salaryCount = Number(Boolean(filters.salaryMin)) + Number(Boolean(filters.salaryMax));
@@ -287,10 +327,10 @@ export function JobFiltersForm({
       ? `do ${money(filters.salaryMax)} zł`
       : "Dowolne";
 
-  const salary = (!searching || matches("Widełki", needle)) && (
+  const salary = (!searching || matches("Wynagrodzenie", needle)) && (
     <Section
       key="salary"
-      title="Widełki"
+      title="Wynagrodzenie"
       count={salaryCount}
       summary={salarySummary}
       forceOpen={searching}
@@ -305,10 +345,23 @@ export function JobFiltersForm({
     if (searching && !matches(title, needle))
       list = list.filter((option) => matches(option.label, needle));
     if (!list.length) return null;
-    // Long lists show the most common options first.
-    const long = key === "function" && !searching && list.length > VISIBLE;
-    if (long) list = [...list].sort((a, b) => b.count - a.count);
-    const shown = long && !all ? list.slice(0, VISIBLE) : list;
+    // Long lists keep the most common options in view; the rest sit behind a search field.
+    const long = (key === "function" || key === "skills") && !searching && list.length > VISIBLE;
+    const more = showAll.includes(key);
+    let all = list;
+    if (long) {
+      const total = (value: string) => filterJobs(jobs, { page: 1, [key]: value }).length;
+      all = [...list].sort((a, b) => total(b.value) - total(a.value));
+      list = all.slice(0, VISIBLE);
+    }
+    const shown = list.map((option) => option.value);
+    // A picked skill outside the chips keeps the search field open, with a tag below it.
+    const extra = long ? selected.filter((value) => !shown.includes(value)) : [];
+    const pick = (value: string) => toggle(key, value);
+    // A picked role stays visible as a row.
+    if (long && key === "function")
+      list = all.filter((option) => shown.includes(option.value) || extra.includes(option.value));
+    const pinned = key === "skills" && extra.length > 0;
     return (
       <Section
         key={key}
@@ -321,19 +374,54 @@ export function JobFiltersForm({
         forceOpen={searching}
       >
         {key === "location" ? (
-          <Cities options={list} selected={selected} toggle={(value) => toggle(key, value)} />
+          <Combo
+            icon={<MapPin aria-hidden="true" />}
+            label="Wpisz miasto"
+            removeLabel="Usuń miasto"
+            options={list}
+            selected={selected}
+            toggle={pick}
+          />
+        ) : key === "skills" ? (
+          <Chips options={list} selected={selected} toggle={pick} />
         ) : (
-          <Checks options={shown} selected={selected} toggle={(value) => toggle(key, value)} />
+          <Checks options={list} selected={selected} toggle={pick} />
         )}
-        {long && !all && (
-          <button type="button" className="fp-more" onClick={() => setAll(true)}>
-            Pokaż więcej <span>+{list.length - VISIBLE}</span>
+        {long && !pinned && (
+          <button
+            type="button"
+            className="fp-more"
+            aria-expanded={more}
+            onClick={() =>
+              setShowAll(more ? showAll.filter((item) => item !== key) : [...showAll, key])
+            }
+          >
+            {more ? (
+              "Pokaż mniej"
+            ) : (
+              <>
+                Pokaż więcej <span>+{all.length - VISIBLE}</span>
+              </>
+            )}
           </button>
+        )}
+        {long && (more || pinned) && (
+          <div className="fp-skx">
+            <Combo
+              icon={<Search aria-hidden="true" />}
+              label={key === "skills" ? "Szukaj umiejętności" : "Szukaj roli"}
+              removeLabel={key === "skills" ? "Usuń umiejętność" : "Usuń rolę"}
+              options={all}
+              selected={selected}
+              tags={key === "skills" ? extra : []}
+              toggle={pick}
+            />
+          </div>
         )}
       </Section>
     );
   });
-  sections.splice(4, 0, salary || null);
+  sections.splice(5, 0, salary || null);
 
   return (
     <div className="fp-panel">

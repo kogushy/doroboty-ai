@@ -534,15 +534,15 @@ header [aria-label="Główna nawigacja"] .dr-btn:not(.dr-solid):hover {
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     0 2px 0 #050605;
 }
-.pp-view-link[aria-current="page"],
-.pp-page-button[aria-current="page"],
+.pp-view-link[aria-current],
+.pp-page-button[aria-current],
 .nav-active,
 .nav-active:hover {
   background: linear-gradient(180deg, #3a3b3a, #232423);
   color: #fff;
   box-shadow: 0 3px 0 #050605;
 }
-.pp-view-link[aria-current="page"] {
+.pp-view-link[aria-current] {
   padding-inline: 12px;
 }
 .pp-page-button {
@@ -1510,23 +1510,28 @@ header [aria-label="Główna nawigacja"] > a:not(.dr-btn, .dr-cta) {
     transform 0.34s cubic-bezier(0.5, 0, 0.2, 1),
     box-shadow 0.24s;
 }
-.pp-results-controls:has(a:last-child[aria-current="page"])::before {
-  transform: translateX(calc(100% + 4px));
-}
+/* Lista / Mapa, rule by rule from `.seg` in listing.html */
 .pp-results-controls .pp-view-link,
-.pp-results-controls .pp-view-link[aria-current="page"],
+.pp-results-controls .pp-view-link[aria-current],
 .pp-results-controls .pp-view-link:hover {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   justify-content: center;
-  padding: 8px 16px 11px;
+  padding: 8px 13px 11px;
   background: none;
   box-shadow: none;
   color: #353735;
+  font-size: 14px;
+  font-weight: 600;
   text-align: center;
+  transition:
+    color 0.25s 0.06s,
+    padding 0.24s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
-.pp-results-controls .pp-view-link[aria-current="page"] {
+.pp-results-controls .pp-view-link[aria-current] {
   color: #fff;
+  cursor: default;
 }
 .pp-results-controls .pp-view-link::after {
   display: block;
@@ -1534,31 +1539,75 @@ header [aria-label="Główna nawigacja"] > a:not(.dr-btn, .dr-cta) {
   position: absolute;
   inset: 0 0 3px;
   z-index: -1;
+  box-sizing: border-box;
   height: auto;
   border: 1px solid #dfe2e1;
   border-radius: 9px;
-  background: #fff;
-  box-shadow: 0 3px 0 #d3d8d6;
+  background: linear-gradient(180deg, #fff, #fcfcfc);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 3px 0 #d3d8d6;
   opacity: 0;
-  transition: opacity 0.1s;
+  transition:
+    opacity 0.1s,
+    transform 0s 0.1s,
+    box-shadow 0s 0.1s;
+}
+/* hover: the block first pops up, then sinks, taking the label with it */
+@keyframes dr-seg-in {
+  0% {
+    opacity: 0;
+    transform: none;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 3px 0 #c9cfcc;
+  }
+  25% {
+    opacity: 1;
+    transform: none;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 3px 0 #c9cfcc;
+    animation-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
 }
 @media (hover: hover) {
-  .pp-results-controls .pp-view-link:not([aria-current="page"]):hover {
+  .pp-results-controls .pp-view-link:hover {
+    padding: 11px 13px 8px;
+  }
+  .pp-results-controls .pp-view-link:not([aria-current]):hover {
     color: #161716;
-    padding: 11px 16px 8px;
+    transition:
+      color 0.1s,
+      padding 0.15s cubic-bezier(0.3, 1.2, 0.5, 1) 0.05s;
   }
-  .pp-results-controls .pp-view-link:not([aria-current="page"]):hover::after {
+  .pp-results-controls .pp-view-link:not([aria-current]):hover::after {
     opacity: 1;
-    box-shadow: 0 0 0 #d3d8d6;
+    transition: none;
+    animation: dr-seg-in 0.2s;
     transform: translateY(3px) scale(0.98);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 0 #d3d8d6;
   }
-  .pp-results-controls:has(a:first-child[aria-current="page"]:hover)::before {
-    transform: translateY(3px) scale(0.98);
-    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5);
-  }
-  .pp-results-controls:has(a:last-child[aria-current="page"]:hover)::before {
-    transform: translateX(calc(100% + 4px)) translateY(3px) scale(0.98);
-    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+.pp-results-controls .pp-view-link:active {
+  padding: 11px 13px 8px;
+}
+.pp-results-controls .pp-view-link:not([aria-current]):active::after {
+  opacity: 1;
+  transform: translateY(3px) scale(0.95);
+  background: #fafbfa;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 #d3d8d6;
+  transition-duration: 0.09s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-results-controls .pp-view-link,
+  .pp-results-controls .pp-view-link::after {
+    transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -1920,30 +1969,6 @@ header [aria-label="Główna nawigacja"] a.dr-cta {
   }
 }
 
-/* view switch: both blocks keep one position on hover, so they stay aligned */
-@media (hover: hover) {
-  .pp-results-controls .pp-view-link:not([aria-current="page"]):hover {
-    padding: 8px 16px 11px;
-  }
-  .pp-results-controls .pp-view-link:not([aria-current="page"]):hover::after {
-    transform: none;
-    box-shadow: 0 3px 0 #d3d8d6;
-  }
-  .pp-results-controls:has(a:first-child[aria-current="page"]:hover)::before {
-    transform: none;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
-      0 3px 0 #050605,
-      0 6px 6px -2px rgba(0, 0, 0, 0.3);
-  }
-  .pp-results-controls:has(a:last-child[aria-current="page"]:hover)::before {
-    transform: translateX(calc(100% + 4px));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
-      0 3px 0 #050605,
-      0 6px 6px -2px rgba(0, 0, 0, 0.3);
-  }
-}
 /* ===== featured offer: the dark card of the listing ===== */
 .dr-title {
   display: flex;
@@ -2160,4 +2185,525 @@ header [aria-label="Główna nawigacja"] a.dr-cta {
     padding-left: 0;
     border-left: 0;
   }
+}
+
+/* header buttons: one size. The white one is 40px plus its 4px side, so the outline is 44px. */
+@media (min-width: 768px) {
+  header [aria-label="Główna nawigacja"] a.dr-add.dr-btn,
+  header [aria-label="Główna nawigacja"] a.dr-cta {
+    justify-content: center;
+    width: 152px;
+  }
+  header [aria-label="Główna nawigacja"] .dr-cta-slot ~ * a.dr-cta {
+    box-sizing: border-box;
+    height: 44px;
+    margin-bottom: -4px;
+    padding-bottom: 4px;
+  }
+}
+
+/* category tabs, as `.cats button` in listing.html: the hover line sits in a 3px slot */
+.pp-category-tabs .pp-category-tab.pp-category-tab {
+  border-bottom: 3px solid transparent;
+}
+.pp-category-tabs .pp-category-tab::after {
+  bottom: -3px;
+}
+.pp-category-tabs .pp-category-tab:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+/* view switch with three options: the dark block slides to the picked one */
+.pp-results-controls {
+  grid-template-columns: repeat(3, 1fr);
+}
+.pp-results-controls::before {
+  width: calc((100% - 16px) / 3);
+  transform: translateX(calc((100% + 4px) * var(--seg-i, 0)));
+}
+.pp-results-controls:has(> :nth-child(2)[aria-current]) {
+  --seg-i: 1;
+}
+.pp-results-controls:has(> :nth-child(3)[aria-current]) {
+  --seg-i: 2;
+}
+@media (hover: hover) {
+  .pp-results-controls:has(> [aria-current]:hover)::before {
+    transform: translateX(calc((100% + 4px) * var(--seg-i, 0))) translateY(3px) scale(0.98);
+    background: linear-gradient(180deg, #232423, #2c2d2c);
+    box-shadow:
+      inset 0 2px 3px rgba(0, 0, 0, 0.5),
+      0 0 0 #050605,
+      0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+.pp-job-list.dr-rows {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* large screens: a bigger pin mark, centred in the free space right of the texts and vertically */
+@media (min-width: 1600px) {
+  .pp-intro-section .pin-slot {
+    top: 24px;
+    bottom: 92px;
+    right: max(0px, calc((100% - 1280px) / 2));
+    width: 440px;
+    height: 360px;
+    margin-block: auto;
+  }
+}
+@media (min-width: 2200px) {
+  .pp-intro-section .pin-slot {
+    right: calc((100% - 1280px) / 2 - 80px);
+    width: 540px;
+    height: 400px;
+  }
+}
+
+/* tooltips for a cut title and for "+N", as `.jc .tip` in listing.html */
+.dr-tw,
+.dr-skillbox {
+  position: relative;
+  min-width: 0;
+}
+.dr-skillbox {
+  flex: 1 1 0;
+}
+.pp-job-card:hover,
+.pp-job-card:focus-within {
+  position: relative;
+  z-index: 2;
+}
+.dr-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -8px;
+  z-index: 6;
+  width: max-content;
+  max-width: min(320px, 100%);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #161716;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s,
+    visibility 0s 0.15s;
+  pointer-events: none;
+}
+.dr-tip::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 22px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.dr-featured .dr-tip {
+  background: #efe9dd;
+  color: #161716;
+}
+.dr-tw.dr-cut:hover .dr-tip,
+.dr-tw.dr-cut:focus-within .dr-tip,
+.dr-skillbox:has(.dr-rest:hover) .dr-tip,
+.dr-skillbox:has(.dr-rest button:focus) .dr-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.2s, 0.2s, 0s;
+}
+.dr-skillbox .dr-rest button {
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: help;
+}
+
+.dr-card .dr-foot > .dr-skillbox {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* category mark sits at the top of the card, level with the logo */
+.dr-card > .dr-cat {
+  align-self: start;
+}
+
+.dr-skillbox .dr-tip {
+  left: calc(var(--rest, 24px) - 20px);
+  max-width: 260px;
+}
+
+/* ===== map view ===== */
+.prototype-map-layout {
+  align-items: stretch;
+}
+.prototype-map {
+  border: 1px solid var(--pp-line);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.prototype-map > svg {
+  position: absolute;
+  inset: 0;
+}
+.prototype-map > svg path {
+  fill: #eef0ef;
+  stroke: #c9cdca;
+}
+/* the generic button styles set position: relative, which dropped the pins below the map */
+.prototype-map .prototype-map-pin.prototype-map-pin {
+  position: absolute;
+  translate: -50% -50%;
+  transform: none;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border: 1px solid #c9cdca;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 3px 0 #c9cfcc,
+    0 8px 14px -6px rgba(22, 23, 22, 0.35);
+  color: #161716;
+  font-weight: 700;
+}
+.prototype-map .prototype-map-pin.prototype-map-pin:hover {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #c9cfcc;
+}
+.prototype-map .prototype-map-pin.prototype-map-pin[aria-pressed="true"] {
+  border-color: #0d0e0d;
+  background: linear-gradient(180deg, #3a3b3a, #232423);
+  box-shadow: 0 3px 0 #050605;
+  color: #fff;
+}
+.prototype-map-layout .prototype-panel li a {
+  color: #161716;
+  text-underline-offset: 3px;
+}
+.prototype-map-layout .prototype-panel li a:hover {
+  color: #b8300f;
+}
+
+.prototype-map .prototype-map-pin.prototype-map-pin svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ===== map view in the page style: light surface, button-like pins, offer cards ===== */
+.prototype-map > svg path {
+  fill: #e9ebe9;
+  stroke: #b9beba;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.prototype-map .prototype-map-pin.prototype-map-pin {
+  border-color: #c9cdca;
+  background: #fff;
+  box-shadow:
+    0 3px 0 #a9a398,
+    0 10px 18px -6px rgba(22, 23, 22, 0.4);
+}
+.prototype-map .prototype-map-pin.prototype-map-pin[aria-pressed="true"] {
+  border-color: #a92a10;
+  background: linear-gradient(180deg, #e0492a, #c4341a);
+  box-shadow:
+    0 3px 0 #7e1f0b,
+    0 0 0 6px rgba(214, 63, 36, 0.3);
+  color: #fff;
+}
+.prototype-map-layout .prototype-panel {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.prototype-map-layout .prototype-panel > h2 {
+  font-size: 22px;
+}
+.prototype-map-layout .prototype-panel > p:first-child {
+  color: var(--pp-muted);
+  font-size: 14px;
+}
+.dr-maplist {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.prototype-map-layout .prototype-panel .dr-maplist li a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 16px;
+  border: 1px solid var(--pp-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow:
+    0 4px 0 #d2d5d2,
+    0 12px 18px -10px rgba(22, 23, 22, 0.2);
+  color: #161716;
+  text-decoration: none;
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1),
+    box-shadow 0.4s;
+}
+.prototype-map-layout .prototype-panel .dr-maplist li a:hover {
+  color: #161716;
+  transform: translateY(4px) scale(0.994);
+  box-shadow: 0 0 0 #d2d5d2;
+}
+.prototype-map-layout .prototype-panel .dr-maplist li a[data-here] {
+  border-color: #d63f24;
+}
+.dr-maplist .dr-mark {
+  grid-row: 1 / span 3;
+  align-self: start;
+}
+.dr-maplist strong {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.dr-maplist span {
+  color: var(--pp-muted);
+  font-size: 14px;
+}
+.dr-maplist .dr-mappay {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: #161716;
+}
+.dr-maplist .dr-mappay b {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr-maplist li a {
+    transition: none;
+  }
+}
+
+/* the map keeps its own height and stays in view while the offers scroll */
+.prototype-map-layout {
+  align-items: start;
+}
+.prototype-map {
+  height: min(520px, 80vh);
+}
+@media (min-width: 768px) {
+  .prototype-map-layout .prototype-map {
+    position: sticky;
+    top: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .prototype-map {
+    height: 360px;
+  }
+}
+.dr-maplist .dr-mappay .pp-salary-tag {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+}
+
+/* the map box keeps the outline's proportions, so the pins stay on their coordinates */
+.dr-mapcol {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.pp-results-controls.dr-scope {
+  justify-self: start;
+  margin: 0;
+}
+.prototype-map-layout .prototype-map {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 600 / 520;
+}
+@media (min-width: 768px) {
+  .prototype-map-layout .dr-mapcol {
+    position: sticky;
+    top: 16px;
+  }
+  .prototype-map-layout .prototype-map {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* ===== skill chips and the search behind "Pokaż więcej", from listing.html ===== */
+.fp-panel .fp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fp-panel .fp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--pp-line);
+  border-radius: 10px;
+  background: none;
+  font: 500 14px/1.2 var(--pp-font);
+  color: #353735;
+  cursor: pointer;
+  user-select: none;
+}
+.fp-panel .fp-chip:hover {
+  border-color: #c9cdca;
+}
+.fp-panel .fp-chip small {
+  font-size: 12px;
+  color: var(--pp-muted);
+  font-variant-numeric: tabular-nums;
+}
+.fp-panel .fp-chip[aria-pressed="true"] {
+  position: relative;
+  border-color: #0d0e0d;
+  background: linear-gradient(180deg, #3a3b3a, #232423);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 0 #050605,
+    0 4px 5px -2px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-weight: 600;
+  transition:
+    transform 0.24s cubic-bezier(0.3, 1.2, 0.5, 1),
+    box-shadow 0.24s;
+}
+.fp-panel .fp-chip[aria-pressed="true"] small {
+  color: #9a9c99;
+}
+@media (hover: hover) {
+  .fp-panel .fp-chip[aria-pressed="true"]:hover {
+    transform: translateY(2px);
+    background: linear-gradient(180deg, #232423, #2c2d2c);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+}
+.fp-panel .fp-skx {
+  margin-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-panel .fp-chip[aria-pressed="true"] {
+    transition: none;
+  }
+}
+
+/* ===== the globe for "Świat" ===== */
+.dr-globe {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.dr-globe:active {
+  cursor: grabbing;
+}
+.dr-globe > svg {
+  width: 100%;
+  height: 100%;
+}
+.dr-globe .dr-ocean {
+  fill: #f4f5f4;
+  stroke: #c9cdca;
+  stroke-width: 1.5;
+}
+.dr-globe .dr-grid {
+  fill: none;
+  stroke: #dfe1df;
+}
+.dr-globe .dr-land {
+  fill: #dcdfdc;
+  stroke: #a9aeaa;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.dr-globe .dr-turn {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #c9cdca;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 0 #c9cfcc;
+  color: #161716;
+  cursor: pointer;
+}
+.dr-globe .dr-turn:first-of-type {
+  left: 8px;
+}
+.dr-globe .dr-turn:last-of-type {
+  right: 8px;
+}
+.dr-globe .dr-turn:hover {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #c9cfcc;
+}
+.dr-globe .dr-turn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* a grid item with an aspect ratio does not stretch by itself: without this it had no width */
+.prototype-map-layout .prototype-map {
+  width: 100%;
+}
+.prototype-map > svg path.dr-borders,
+.dr-globe > svg path.dr-borders {
+  fill: none;
+  stroke: #8d938e;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* quieter outlines and borders */
+.prototype-map > svg path {
+  stroke: #d3d6d3;
+  stroke-width: 1;
+}
+.prototype-map > svg path.dr-borders,
+.dr-globe > svg path.dr-borders {
+  stroke: #cbcfcb;
+  stroke-width: 0.8;
+}
+.dr-globe > svg path.dr-land {
+  stroke: #c6cac6;
+  stroke-width: 0.8;
+}
+
+/* the area switch stays above the map on phones too */
+.dr-mapcol > .pp-results-controls.dr-scope {
+  order: -1;
+  grid-row: 1;
+}
+/* the shapes inside a clipPath are masks, not drawings */
+.prototype-map clipPath path {
+  stroke: none;
 }

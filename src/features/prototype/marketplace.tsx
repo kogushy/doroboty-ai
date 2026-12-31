@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
-import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { ArrowUpRight, Users, MapPin, BriefcaseBusiness, Bookmark } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Search, ArrowRight, Monitor, X } from "lucide-react";
@@ -12,11 +12,23 @@ import { LocationSelect } from "@/features/jobs/location-select";
 import { PinHero } from "@/features/public/pin-hero";
 import { PromoBanner } from "@/features/public/promo-banner";
 import { JobCard } from "@/features/jobs/job-card";
+import { GlobeMap } from "@/features/jobs/globe-map";
+import {
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  borderPath,
+  mapAreaLabels,
+  outlinePath,
+  project,
+  type MapArea,
+} from "@/features/jobs/map-geo";
+import { CategoryMark } from "@/features/public/category-mark";
+import { CardPay } from "@/features/jobs/card-pay";
 import { JobFiltersForm } from "@/features/jobs/job-filters";
 import { JobPagination } from "@/features/jobs/job-pagination";
 import { JobDescription } from "@/features/jobs/job-description";
 import { filterJobs, parseJobFilters } from "@/features/jobs/filters";
-import { paginateJobs, jobListingHref } from "@/features/jobs/pagination";
+import { paginateJobs, jobListingHref, type ListingView } from "@/features/jobs/pagination";
 import {
   categoryLabels,
   remoteLabels,
@@ -48,51 +60,106 @@ function chipLabel(key: string, value: string) {
   return labels[key]?.[value] ?? value;
 }
 
+/** Which marker an offer belongs to: a city in Poland, a country in Europe, one spot for the world. */
+function mapGroup(area: MapArea, job: JobWithCompany) {
+  const { longitude, latitude } = job.coordinates!;
+  if (area === "poland") {
+    const key = job.locations[0].trim().toLocaleLowerCase("pl");
+    return { key, label: job.locations.join(" / "), longitude, latitude };
+  }
+  if (area === "europe" && job.locations[0] === "Europa")
+    return { key: "europe", label: "Europa", longitude: 9, latitude: 49 };
+  const label = area === "europe" ? "Polska" : "Europa";
+  return { key: label, label, longitude: 19.4, latitude: 52.1 };
+}
+
 function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
+  const [area, setArea] = useState<MapArea>("poland");
   const [selected, setSelected] = useState<string | null>(null);
-  const job = jobs.find((x) => x.id === selected);
   const located = jobs.filter((x) => x.coordinates);
-  const locationKey = (x: JobWithCompany) => x.locations[0].trim().toLocaleLowerCase("pl");
-  const markers = located.filter(
-    (x, index) => located.findIndex((other) => locationKey(other) === locationKey(x)) === index,
+  const groups = new Map<string, ReturnType<typeof mapGroup> & { jobs: JobWithCompany[] }>();
+  for (const x of located) {
+    const group = mapGroup(area, x);
+    const known = groups.get(group.key);
+    if (known) known.jobs.push(x);
+    else groups.set(group.key, { ...group, jobs: [x] });
+  }
+  const current = selected ? groups.get(selected) : undefined;
+  const job = current?.jobs[0];
+  const pin = (
+    group: ReturnType<typeof mapGroup> & { jobs: JobWithCompany[] },
+    position: CSSProperties,
+  ) => (
+    <Button
+      key={group.key}
+      className="prototype-map-pin"
+      size="icon-sm"
+      variant={selected === group.key ? "default" : "outline"}
+      style={position}
+      aria-label={`${group.label}: ${group.jobs.length} ofert`}
+      aria-pressed={selected === group.key}
+      onClick={() => setSelected(group.key)}
+    >
+      {group.jobs.length > 1 ? group.jobs.length : <MapPin />}
+    </Button>
   );
-  const locationCount = (x: JobWithCompany) =>
-    located.filter((other) => locationKey(other) === locationKey(x)).length;
   return (
     <div className="prototype-map-layout">
-      <div className="prototype-map" role="region" aria-label="Mapa ofert w Polsce">
-        <svg viewBox="0 0 600 520" aria-hidden="true">
-          <path
-            d="M140 45 220 65 320 40 375 60 440 50 505 150 480 240 520 335 440 420 355 435 310 480 230 435 150 445 90 350 70 260 95 160Z"
-            fill="var(--gui-surface-muted)"
-            stroke="var(--gui-edge)"
-            strokeWidth="2"
-          />
-        </svg>
-        {markers.map((x) => (
-          <Button
-            key={x.id}
-            className="prototype-map-pin"
-            size="icon-sm"
-            variant={selected === x.id ? "default" : "outline"}
-            style={{
-              left: `${((x.coordinates!.longitude - 14) / 11) * 80 + 10}%`,
-              top: `${((55 - x.coordinates!.latitude) / 6) * 80 + 10}%`,
-            }}
-            aria-label={`${x.locations.join(" / ")}: ${locationCount(x)} ofert`}
-            aria-pressed={selected === x.id}
-            onClick={() => setSelected(x.id)}
-          >
-            {locationCount(x) > 1 ? locationCount(x) : <MapPin />}
-          </Button>
-        ))}
+      <div className="dr-mapcol">
+        <div
+          className="pp-results-controls dr-scope"
+          role="group"
+          aria-label="Zakres mapy"
+          style={{ "--seg-i": Object.keys(mapAreaLabels).indexOf(area) } as CSSProperties}
+        >
+          {(Object.keys(mapAreaLabels) as MapArea[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              className="pp-view-link"
+              aria-current={area === key ? "true" : undefined}
+              onClick={() => {
+                setArea(key);
+                setSelected(null);
+              }}
+            >
+              {mapAreaLabels[key]}
+            </button>
+          ))}
+        </div>
+        <div
+          className="prototype-map"
+          role="region"
+          aria-label={`Mapa ofert: ${mapAreaLabels[area]}`}
+        >
+          {area === "world" ? (
+            <GlobeMap markers={[...groups.values()]} marker={pin} />
+          ) : (
+            <>
+              <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
+                <path d={outlinePath(area)} />
+                <clipPath id="dr-map-land">
+                  <path d={outlinePath(area)} />
+                </clipPath>
+                <path className="dr-borders" d={borderPath(area)} clipPath="url(#dr-map-land)" />
+              </svg>
+              {[...groups.values()].map((group) => {
+                const point = project(area, group.longitude, group.latitude);
+                return pin(group, {
+                  left: `${(point.x / MAP_WIDTH) * 100}%`,
+                  top: `${(point.y / MAP_HEIGHT) * 100}%`,
+                });
+              })}
+            </>
+          )}
+        </div>
       </div>
       <div className="prototype-panel">
         {job ? (
           <>
             <h2>{job.title}</h2>
             <p className="mt-3 text-sm text-muted-foreground">
-              Oferty w tej lokalizacji: {locationCount(job)}
+              Oferty w tej lokalizacji: {current!.jobs.length}
             </p>
             <p className="my-3">
               {job.company.name} · {job.locations.join(" / ")}
@@ -104,11 +171,18 @@ function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
         ) : (
           <p>Wybierz znacznik, aby zobaczyć ofertę.</p>
         )}
-        <ul className="mt-5 space-y-3">
+        <ul className="dr-maplist">
           {jobs.map((x) => (
             <li key={x.id}>
-              <Link className="text-[var(--gui-link)] underline" to={`/oferty/${x.slug}`}>
-                {x.title} · {x.company.name}
+              <Link to={`/oferty/${x.slug}`} data-here={current?.jobs.includes(x) ? "" : undefined}>
+                <CategoryMark category={x.category} />
+                <strong>{x.title}</strong>
+                <span>
+                  {x.company.name} · {x.locations.join(" / ")}
+                </span>
+                <span className="dr-mappay">
+                  <CardPay job={x} />
+                </span>
               </Link>
             </li>
           ))}
@@ -134,7 +208,8 @@ export function JobsPage() {
   const all = publishedJobs(state);
   const jobs = filterJobs(all, filters);
   const pagination = paginateJobs(jobs, filters.page);
-  const view = params.get("view") === "map" ? "map" : "list";
+  const viewParam = params.get("view");
+  const view: ListingView = viewParam === "map" || viewParam === "rows" ? viewParam : "tiles";
   const savedIds =
     person?.role === "candidate"
       ? new Set(state.saved.filter((x) => x.candidateId === person.id).map((x) => x.jobId))
@@ -160,7 +235,7 @@ export function JobsPage() {
     change(chip.key, rest.map((x) => x.value).join(","));
   }
   function reset() {
-    setParams(view === "map" ? { view: "map" } : {});
+    setParams(view === "tiles" ? {} : { view });
   }
   function search(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -289,20 +364,22 @@ export function JobsPage() {
               </span>
             </div>
             <div className="pp-results-controls">
-              <Link
-                className="pp-view-link"
-                aria-current={view === "list" ? "page" : undefined}
-                to={jobListingHref(filters)}
-              >
-                Lista
-              </Link>
-              <Link
-                className="pp-view-link"
-                aria-current={view === "map" ? "page" : undefined}
-                to={jobListingHref(filters, 1, "map")}
-              >
-                Mapa
-              </Link>
+              {(
+                [
+                  ["rows", "Lista"],
+                  ["tiles", "Kafelki"],
+                  ["map", "Mapa"],
+                ] as const
+              ).map(([key, label]) => (
+                <Link
+                  key={key}
+                  className="pp-view-link"
+                  aria-current={view === key ? "page" : undefined}
+                  to={jobListingHref(filters, 1, key)}
+                >
+                  {label}
+                </Link>
+              ))}
             </div>
           </div>
           {chips.length > 0 && (
@@ -331,7 +408,7 @@ export function JobsPage() {
               <LocalMap jobs={jobs} />
             ) : (
               <>
-                <div className="pp-job-list">
+                <div className={cn("pp-job-list", view === "rows" && "dr-rows")}>
                   {pagination.items.map((job, index) => (
                     <Fragment key={job.id}>
                       <JobCard job={job} saved={savedIds?.has(job.id)} />
@@ -340,7 +417,7 @@ export function JobsPage() {
                     </Fragment>
                   ))}
                 </div>
-                <JobPagination pagination={pagination} filters={filters} />
+                <JobPagination pagination={pagination} filters={filters} view={view} />
               </>
             )
           ) : (

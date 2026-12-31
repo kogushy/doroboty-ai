@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { allSkills, jobSkills } from "./skills";
 import {
   contractTypes,
   jobCategories,
@@ -34,6 +35,7 @@ const has = (selected: string, value: string) => selected.split(",").includes(va
 const filterSchema = z.object({
   category: z.enum(jobCategories).optional(),
   function: list(jobFunctions),
+  skills: list(allSkills),
   remote: list(remoteStatuses),
   seniority: list(seniorityLevels),
   contract: list(contractTypes),
@@ -48,6 +50,7 @@ export function parseJobFilters(params: SearchParams): JobFilters {
   const result = filterSchema.safeParse({
     category: optional(params.category),
     function: optional(params.function),
+    skills: optional(params.skills),
     remote: optional(params.remote),
     seniority: optional(params.seniority),
     contract: optional(params.contract),
@@ -70,6 +73,9 @@ export function filterJobs(items: JobWithCompany[], filters: JobFilters) {
     if (job.publicationStatus !== "published") return false;
     if (filters.category && job.category !== filters.category) return false;
     if (filters.function && !has(filters.function, job.function)) return false;
+    if (filters.skills && !jobSkills[job.slug]?.some((skill) => has(filters.skills!, skill))) {
+      return false;
+    }
     if (filters.remote && !has(filters.remote, job.remoteStatus)) return false;
     if (filters.seniority && !has(filters.seniority, job.seniority)) return false;
     if (filters.contract && !has(filters.contract, job.contract)) return false;
@@ -98,6 +104,7 @@ export function hasIndexableFilters(filters: JobFilters) {
   return Boolean(
     filters.category ||
     filters.function ||
+    filters.skills ||
     filters.remote ||
     filters.seniority ||
     filters.contract ||

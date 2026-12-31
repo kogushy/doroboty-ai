@@ -40,7 +40,10 @@ export const jobSchema = z
     coordinates: z
       .object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) })
       .optional(),
-    seniority: z.enum(["junior", "mid", "senior", "lead"]),
+    // "lead" is a category, not a level; data saved before that change is read as senior.
+    seniority: z
+      .enum(["junior", "mid", "senior", "lead"])
+      .transform((x) => (x === "lead" ? "senior" : x)),
     contract: z.enum(["employment", "b2b", "mandate"]),
     salaryMin: z.number().nonnegative().optional(),
     salaryMax: z.number().nonnegative().optional(),

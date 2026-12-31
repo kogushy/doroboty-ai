@@ -8,7 +8,7 @@ export const jobFunctions = [
   "operations",
 ] as const;
 export const remoteStatuses = ["onsite", "hybrid", "remote"] as const;
-export const seniorityLevels = ["junior", "mid", "senior", "lead"] as const;
+export const seniorityLevels = ["junior", "mid", "senior"] as const;
 export const contractTypes = ["employment", "b2b", "mandate"] as const;
 export const publicationStatuses = [
   "draft",
@@ -69,6 +69,7 @@ export type JobFilters = {
   category?: JobCategory;
   /** Comma-separated values of the matching enum (multiple choice). */
   function?: string;
+  skills?: string;
   remote?: string;
   seniority?: string;
   contract?: string;
