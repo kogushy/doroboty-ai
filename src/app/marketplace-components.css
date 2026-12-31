@@ -1,21 +1,21 @@
 /* Host-owned namespaced adaptation of Poster People 1.0.0; see immutable kit provenance. */
 :root {
   color-scheme: light;
-  --pp-paper: #f4f4f0;
+  --pp-paper: #eff0ef;
   --pp-surface: #fff;
-  --pp-ink: #181818;
-  --pp-muted: #5e5a5c;
-  --pp-line: #d8d5d1;
-  --pp-action: #ff90e8;
-  --pp-action-hover: #ffacef;
-  --pp-fact: #ffe0f7;
+  --pp-ink: #161716;
+  --pp-muted: #60635f;
+  --pp-line: #dadbd9;
+  --pp-action: #d63f24;
+  --pp-action-hover: #bf3820;
+  --pp-fact: #eff0ef;
   --pp-yellow: #ffe45b;
-  --pp-surface-hover: #fffefa;
-  --pp-radius: 18px;
+  --pp-surface-hover: #fff;
+  --pp-radius: 14px;
   --pp-radius-small: 10px;
-  --pp-radius-large: 24px;
-  --pp-font-heading: "Geist Serif", Georgia, serif;
-  --pp-font: Arial, Helvetica, system-ui, sans-serif;
+  --pp-radius-large: 14px;
+  --pp-font-heading: "Archivo Variable", "Segoe UI", sans-serif;
+  --pp-font: "Archivo Variable", "Segoe UI", system-ui, sans-serif;
 }
 
 /* Extracted from the accepted prototype. See CHANGES.md and provenance.json. */

@@ -14,7 +14,7 @@ import {
   Settings,
   LayoutDashboard,
 } from "lucide-react";
-import { BrandMark } from "@/features/public/brand-mark";
+import { Logo } from "@/features/public/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { currentPerson } from "./model";
 import { usePrototype } from "./store";
@@ -125,9 +125,8 @@ export function Shell() {
       {workspace ? (
         <div className="app-frame">
           <div className="mobile-header">
-            <Link to="/" className="brand">
-              <BrandMark />
-              DoRoboty.ai
+            <Link to="/" className="brand" aria-label="DoRoboty.ai">
+              <Logo />
             </Link>
             <Button
               aria-label={menuAt === pathname ? "Zamknij menu" : "Otwórz menu"}
@@ -146,9 +145,8 @@ export function Shell() {
               if (e.key === "Escape") setMenuAt(null);
             }}
           >
-            <Link className="brand" to="/">
-              <BrandMark />
-              DoRoboty.ai
+            <Link className="brand" to="/" aria-label="DoRoboty.ai">
+              <Logo />
             </Link>
             <div className="workspace-label">
               <span className="workspace-avatar">{person.name[0]}</span>
@@ -211,8 +209,7 @@ export function Shell() {
                 to="/"
                 aria-label="DoRoboty.ai — strona główna"
               >
-                <BrandMark />
-                <span>DoRoboty.ai</span>
+                <Logo />
               </Link>
               <nav aria-label="Główna nawigacja" className="flex items-center gap-2 sm:gap-5">
                 {navigation.map((item) => (
@@ -224,6 +221,14 @@ export function Shell() {
                     {item.label}
                   </Link>
                 ))}
+                {(!person || person.role === "employer") && (
+                  <Link
+                    className="dr-cta"
+                    to="/auth/sign-in?audience=employer&next=/app/oferty/nowa"
+                  >
+                    Dodaj ogłoszenie
+                  </Link>
+                )}
                 {person ? (
                   <div className="flex items-center gap-[var(--gui-space-xs)] sm:gap-[var(--gui-space-m)]">
                     {person.role === "candidate" && (
@@ -282,10 +287,12 @@ export function Shell() {
           <main id="main" ref={main} tabIndex={-1} className="outline-none">
             {content}
           </main>
-          <footer className="bg-muted/40 text-foreground shadow-[var(--gui-divider-top-shadow)]">
+          <footer className="dr-footer">
             <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-12 sm:grid-cols-2 lg:px-8">
               <div>
-                <p className="text-base font-semibold">DoRoboty.ai</p>
+                <p className="text-xl">
+                  <Logo />
+                </p>
                 <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
                   Praca dla ludzi, którzy potrafią z AI zbudować coś wartościowego — nie tylko
                   wpisać je do CV.

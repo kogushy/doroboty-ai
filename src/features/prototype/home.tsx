@@ -7,7 +7,7 @@ import { usePrototype } from "./store";
 import { publishedJobs } from "./model";
 import { cn } from "@/lib/utils";
 
-import peopleArt from "../../../docs/design-system/agent-kit/assets/people.png";
+import { PinHero } from "@/features/public/pin-hero";
 
 const categories = [
   {
@@ -33,7 +33,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="home-intro bg-muted/25 shadow-[var(--gui-divider-bottom-shadow)]">
+      <section className="home-intro" data-pins>
         <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-16 lg:grid-cols-[1.3fr_0.7fr] lg:px-8 lg:py-24">
           <div>
             <Badge variant="secondary" className="px-3 py-1 text-xs">
@@ -47,18 +47,22 @@ export default function HomePage() {
               pracy — nie dopiskiem w employer brandingu.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/oferty" className={buttonVariants({ size: "lg" })}>
-                Zobacz oferty <ArrowRight />
-              </Link>
-              <Link
-                to="/metodologia"
-                className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
-              >
-                Jak wybieramy role
-              </Link>
+              <span className="dimple">
+                <Link to="/oferty" className={cn(buttonVariants({ size: "lg" }), "btn")}>
+                  Zobacz oferty <ArrowRight />
+                </Link>
+              </span>
+              <span className="dimple">
+                <Link
+                  to="/metodologia"
+                  className={cn(buttonVariants({ size: "lg", variant: "outline" }), "btn")}
+                >
+                  Jak wybieramy role
+                </Link>
+              </span>
             </div>
           </div>
-          <img className="people-art" src={peopleArt} alt="Dwie osoby pracujące razem z laptopem" />
+          <PinHero />
         </div>
       </section>
 

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowUpRight, Bookmark, MapPin, Monitor } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePrototype } from "@/features/prototype/store";
 import type { JobWithCompany } from "./types";
@@ -10,35 +10,32 @@ export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }
   const { run } = usePrototype();
   return (
     <article className="pp-job-card">
-      <CompanyLogo company={job.company} />
-      <div className="pp-job-main">
-        <div className="pp-job-topline">
-          <Link className="pp-job-company" to={`/firmy/${job.company.slug}`}>
-            {job.company.name}
-          </Link>
-          <span className="pp-separator">/</span>
-          <span className="pp-job-category">{categoryLabels[job.category]}</span>
+      <div className="dr-card">
+        <CompanyLogo company={job.company} />
+        <div className="dr-head">
+          <h3 className="pp-job-title">
+            <Link to={`/oferty/${job.slug}`} title={job.title}>
+              {job.title}
+            </Link>
+          </h3>
+          <p className="dr-co">
+            <Link className="pp-job-company" to={`/firmy/${job.company.slug}`}>
+              {job.company.name}
+            </Link>{" "}
+            · {job.locations.join(" / ")}
+          </p>
         </div>
-        <h3 className="pp-job-title">
-          <Link to={`/oferty/${job.slug}`}>{job.title}</Link>
-        </h3>
-        <div className="pp-job-facts">
+        <span className="dr-cat">{categoryLabels[job.category]}</span>
+        <div className="dr-facts">
+          <SalaryFact job={job} />
           <span>
-            <MapPin className="pp-icon" />
-            {job.locations.join(" / ")}
+            {remoteLabels[job.remoteStatus]} · {seniorityLabels[job.seniority]}
           </span>
-          <span>
-            <Monitor className="pp-icon" />
-            {remoteLabels[job.remoteStatus]}
-          </span>
-          <span>{seniorityLabels[job.seniority]}</span>
         </div>
-        <div className="pp-job-tags">
-          <span>{functionLabels[job.function]}</span>
-        </div>
-      </div>
-      <div className="pp-job-side">
-        <div className="pp-job-side-top">
+        <div className="dr-foot">
+          <div className="pp-job-tags">
+            <span>{functionLabels[job.function]}</span>
+          </div>
           <span className="pp-job-age">
             {new Intl.DateTimeFormat("pl-PL").format(new Date(job.publishedAt))}
           </span>
@@ -55,10 +52,6 @@ export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }
             </Button>
           )}
         </div>
-        <SalaryFact job={job} />
-        <Link className="pp-detail-button" to={`/oferty/${job.slug}`}>
-          Zobacz rolę <ArrowUpRight className="pp-icon" />
-        </Link>
       </div>
     </article>
   );

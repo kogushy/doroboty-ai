@@ -7,8 +7,8 @@ import { BackLink } from "@/components/back-link";
 import { ResponsivePanel } from "@/components/responsive-panel";
 import { SalaryFact } from "@/features/jobs/salary-fact";
 import { functionLabels } from "@/features/jobs/presentation";
-import peopleArt from "../../../docs/design-system/agent-kit/assets/people.png";
 import { CompanyLogo } from "@/features/jobs/company-logo";
+import { PinHero } from "@/features/public/pin-hero";
 import { JobCard } from "@/features/jobs/job-card";
 import { JobFiltersForm } from "@/features/jobs/job-filters";
 import { JobPagination } from "@/features/jobs/job-pagination";
@@ -151,7 +151,7 @@ export function JobsPage() {
   const locations = [...new Set(all.flatMap((x) => x.locations))];
   return (
     <>
-      <section className="pp-intro-section">
+      <section className="pp-intro-section" data-pins>
         <div className="pp-container">
           <div className="pp-intro-grid">
             <div className="pp-intro-copy">
@@ -166,10 +166,14 @@ export function JobsPage() {
                 Znajdź rolę, w której zrobisz coś dobrego.
               </p>
             </div>
-            <img
-              className="pp-people-art"
-              src={peopleArt}
-              alt="Dwie osoby pracujące razem z laptopem"
+            <PinHero
+              category={
+                filters.category === "build" ||
+                filters.category === "apply" ||
+                filters.category === "lead"
+                  ? filters.category
+                  : undefined
+              }
             />
           </div>
           <form
@@ -207,9 +211,11 @@ export function JobsPage() {
                 )}
               </select>
             </label>
-            <Button type="submit" className="pp-search-submit">
-              Szukaj <ArrowRight className="pp-icon" />
-            </Button>
+            <span className="dimple">
+              <Button type="submit" className="pp-search-submit btn">
+                Szukaj <ArrowRight className="pp-icon" />
+              </Button>
+            </span>
           </form>
           <div className="pp-category-tabs" aria-label="Kategorie ofert">
             {(
@@ -480,7 +486,6 @@ export function JobPage() {
                 Oferty tej firmy <ArrowRight />
               </Link>
             </div>
-            <img src={peopleArt} alt="" />
           </div>
         </section>
       </div>
