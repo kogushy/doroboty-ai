@@ -1621,12 +1621,6 @@ header .dr-bar,
 header [aria-label="Główna nawigacja"] > div {
   gap: 28px;
 }
-header [aria-label="Główna nawigacja"] > div > .dr-btn {
-  width: 32px;
-  height: 32px;
-  margin-left: -16px;
-  color: var(--cream);
-}
 .pp-intro-section .pp-location-field select:focus-visible {
   outline: none;
 }
@@ -1693,5 +1687,148 @@ header:has([aria-label="Główna nawigacja"]) > .dr-bar {
   }
   .pp-intro-section .pp-search-field input::placeholder {
     font-size: 14px;
+  }
+}
+
+/* ===== city select: same list as in the filters ===== */
+.pp-intro-section .pp-location-field .dr-select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: 400 16px var(--pp-font);
+  text-align: left;
+  cursor: pointer;
+}
+.dr-select svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.dr-select span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dr-select[data-popup-open] .chev {
+  transform: rotate(180deg);
+}
+.dr-select .chev {
+  transition: transform 0.2s;
+}
+.dr-select:focus-visible {
+  outline: none;
+}
+.dr-select-positioner {
+  z-index: 60;
+}
+.dr-select-popup {
+  min-width: max(var(--anchor-width), 240px);
+  max-height: min(236px, var(--available-height));
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--pp-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 30px -18px rgba(0, 0, 0, 0.35);
+  color: #353735;
+}
+.dr-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  font: 500 14px/1.3 var(--pp-font);
+  outline: none;
+  cursor: pointer;
+}
+.dr-option[data-highlighted] {
+  background: #eff0ef;
+}
+.dr-option i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #a0a29f;
+  border-radius: 4px;
+  background: #fff center / 11px no-repeat;
+}
+.dr-option[data-highlighted] i {
+  border-color: #161716;
+}
+.dr-option[data-selected] {
+  color: #161716;
+  font-weight: 600;
+}
+.dr-option[data-selected] i {
+  border-color: #0d0e0d;
+  background:
+    center / 11px no-repeat
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'><path d='M1 5l3.5 3.5L11 1.5' fill='none' stroke='white' stroke-width='2'/></svg>"),
+    linear-gradient(180deg, #3a3b3a, #232423);
+}
+.dr-option small {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--pp-muted);
+}
+
+/* ===== checkbox rows: the same hover background as in the dropdown ===== */
+.fp-checks label {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  transition: background-color 0.12s;
+}
+@media (hover: hover) {
+  .fp-checks label:hover {
+    background: #eff0ef;
+  }
+}
+.fp-checks label:has(:focus-visible) {
+  background: #eff0ef;
+}
+
+/* ===== listing hero: the wall fades out under the tabs, so the counts stay readable ===== */
+.pp-intro-section[data-pins].pins::after {
+  background:
+    linear-gradient(0deg, rgba(19, 17, 16, 0.96) 72px, rgba(19, 17, 16, 0) 176px),
+    linear-gradient(90deg, rgba(19, 17, 16, 0.8), rgba(19, 17, 16, 0) 62%);
+}
+.pp-category-count {
+  color: #bcb5a8;
+}
+
+/* ===== menu buttons: white "Dodaj ogłoszenie", then outlined "Zaloguj się" ===== */
+header [aria-label="Główna nawigacja"] > .dimple + .dimple,
+header [aria-label="Główna nawigacja"] > .dimple + div {
+  margin-left: -12px;
+}
+header [aria-label="Główna nawigacja"] a.dr-add.dr-btn {
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #161716;
+  white-space: nowrap;
+}
+header [aria-label="Główna nawigacja"] a.dr-cta {
+  opacity: 1;
+  font-size: 14px;
+  font-weight: 700;
+}
+@media (max-width: 767px) {
+  .dr-cta-slot + .dimple,
+  .dr-cta-slot + div {
+    margin-left: 0 !important;
   }
 }

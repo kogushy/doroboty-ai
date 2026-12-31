@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import {
   Menu,
   ArrowUpRight,
-  LogOut,
   X,
   BriefcaseBusiness,
   UserRound,
@@ -221,6 +220,16 @@ export function Shell() {
                     {item.label}
                   </Link>
                 ))}
+                {(!person || person.role === "employer") && (
+                  <span className="dimple dr-cta-slot">
+                    <Link
+                      className={cn(buttonVariants({ variant: "outline", size: "sm" }), "dr-add")}
+                      to="/auth/sign-in?audience=employer&next=/app/oferty/nowa"
+                    >
+                      Dodaj ogłoszenie
+                    </Link>
+                  </span>
+                )}
                 {person ? (
                   <div className="flex items-center gap-[var(--gui-space-xs)] sm:gap-[var(--gui-space-m)]">
                     {person.role === "candidate" && (
@@ -239,37 +248,20 @@ export function Shell() {
                         </Link>
                       </>
                     )}
-                    <Link to="/app" className="dr-navlink">
-                      Zaloguj się
-                    </Link>
-                    <Link
-                      className={cn(
-                        buttonVariants({ variant: "ghost", size: "icon" }),
-                        "hidden md:inline-flex",
-                      )}
-                      to="/auth/sign-in"
-                      aria-label="Zmień osobę"
-                      title="Zmień osobę"
-                    >
-                      <LogOut aria-hidden="true" />
-                    </Link>
+                    <span className="dimple">
+                      <Link to="/app" className="dr-cta">
+                        Zaloguj się
+                      </Link>
+                    </span>
                   </div>
                 ) : (
                   <>
-                    <Link to="/auth/sign-in?audience=candidate" className="dr-navlink">
-                      Zaloguj się
-                    </Link>
+                    <span className="dimple">
+                      <Link to="/auth/sign-in?audience=candidate" className="dr-cta">
+                        Zaloguj się
+                      </Link>
+                    </span>
                   </>
-                )}
-                {(!person || person.role === "employer") && (
-                  <span className="dimple dr-cta-slot">
-                    <Link
-                      className="dr-cta"
-                      to="/auth/sign-in?audience=employer&next=/app/oferty/nowa"
-                    >
-                      Dodaj ogłoszenie
-                    </Link>
-                  </span>
                 )}
               </nav>
             </div>

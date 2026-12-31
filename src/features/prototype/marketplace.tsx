@@ -8,6 +8,7 @@ import { ResponsivePanel } from "@/components/responsive-panel";
 import { SalaryFact } from "@/features/jobs/salary-fact";
 import { functionLabels } from "@/features/jobs/presentation";
 import { CompanyLogo } from "@/features/jobs/company-logo";
+import { LocationSelect } from "@/features/jobs/location-select";
 import { PinHero } from "@/features/public/pin-hero";
 import { PromoBanner } from "@/features/public/promo-banner";
 import { JobCard } from "@/features/jobs/job-card";
@@ -219,24 +220,20 @@ export function JobsPage() {
                 placeholder="Stanowisko, firma lub słowo kluczowe"
               />
             </label>
-            <label className="pp-location-field">
-              <span>
-                <MapPin className="pp-icon" />
-              </span>
-              <select
-                name="location"
-                aria-label="Lokalizacja"
-                defaultValue={filters.location ?? ""}
-              >
-                <option value="">Cała Polska</option>
-                {filters.location && !locations.includes(filters.location) && (
-                  <option value={filters.location}>{filters.location.split(",").join(", ")}</option>
-                )}
-                {locations.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
+            <LocationSelect
+              defaultValue={filters.location ?? ""}
+              options={[
+                "",
+                ...locations,
+                ...(filters.location && !locations.includes(filters.location)
+                  ? [filters.location]
+                  : []),
+              ].map((value) => ({
+                value,
+                label: value ? value.split(",").join(", ") : "Cała Polska",
+                count: filterJobs(all, { ...filters, location: value || undefined }).length,
+              }))}
+            />
             <span className="dimple">
               <Button type="submit" className="pp-search-submit btn">
                 Szukaj
