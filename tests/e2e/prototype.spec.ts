@@ -264,7 +264,7 @@ test("map, hash deep links and unknown records work without external requests", 
     .getByRole("button")
     .first()
     .click();
-  await page.locator(".dr-maplist li a[data-here]").first().click();
+  await page.locator(".dr-maplist li a").first().click();
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.screenshot({ path: "artifacts/job-desktop.png", fullPage: true });

@@ -2466,9 +2466,6 @@ header [aria-label="Główna nawigacja"] a.dr-cta {
   transform: translateY(4px) scale(0.994);
   box-shadow: 0 0 0 #d2d5d2;
 }
-.prototype-map-layout .prototype-panel .dr-maplist li a[data-here] {
-  border-color: #d63f24;
-}
 .dr-maplist .dr-mark {
   grid-row: 1 / span 3;
   align-self: start;
@@ -2784,4 +2781,11 @@ header [aria-label="Główna nawigacja"] a.dr-cta {
 }
 .prototype-map-layout .prototype-panel .dr-maplist {
   margin-top: 0;
+}
+
+.prototype-map-layout .prototype-panel .dr-showall {
+  margin-top: 16px;
+  border: 0;
+  background: none;
+  font-family: var(--pp-font);
 }

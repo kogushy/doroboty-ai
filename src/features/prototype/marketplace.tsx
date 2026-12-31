@@ -97,9 +97,9 @@ function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
       style={position}
       aria-label={`${group.label}: ${group.jobs.length} ofert`}
       aria-pressed={selected === group.key}
-      onClick={() => setSelected(group.key)}
+      onClick={() => setSelected(selected === group.key ? null : group.key)}
     >
-      {group.jobs.length > 1 ? group.jobs.length : <MapPin />}
+      {group.jobs.length}
     </Button>
   );
   return (
@@ -155,9 +155,9 @@ function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
       </div>
       <div className="prototype-panel">
         <ul className="dr-maplist">
-          {jobs.map((x) => (
+          {(current?.jobs ?? jobs).map((x) => (
             <li key={x.id}>
-              <Link to={`/oferty/${x.slug}`} data-here={current?.jobs.includes(x) ? "" : undefined}>
+              <Link to={`/oferty/${x.slug}`}>
                 <CategoryMark category={x.category} />
                 <strong>{x.title}</strong>
                 <span>
@@ -170,6 +170,11 @@ function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
             </li>
           ))}
         </ul>
+        {current && (
+          <button type="button" className="fp-more dr-showall" onClick={() => setSelected(null)}>
+            Pokaż wszystkie <span>{jobs.length}</span>
+          </button>
+        )}
       </div>
     </div>
   );
