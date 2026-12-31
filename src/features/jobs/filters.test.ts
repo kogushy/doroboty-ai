@@ -53,3 +53,21 @@ describe("job filters", () => {
     expect(hasIndexableFilters({ function: "product", page: 1 })).toBe(true);
   });
 });
+
+describe("multiple choice and salary filters", () => {
+  const items = () => publishedJobs(initialState());
+
+  it("matches any selected value and drops unknown ones", () => {
+    const filters = parseJobFilters({ remote: "remote,hybrid" });
+    expect(filterJobs(items(), filters)).toHaveLength(5);
+    expect(parseJobFilters({ remote: "remote,moon" })).toEqual({ page: 1 });
+  });
+
+  it("compares monthly PLN ranges only", () => {
+    const matched = filterJobs(items(), parseJobFilters({ salaryMin: "25000" }));
+    expect(matched.length).toBeGreaterThan(0);
+    expect(matched.every((job) => job.salaryCurrency !== "EUR" && job.salaryMax! >= 25000)).toBe(
+      true,
+    );
+  });
+});

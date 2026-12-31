@@ -20,11 +20,13 @@ export function ResponsivePanel({
   description,
   children,
   resultCount,
+  onReset,
 }: {
   title: string;
   description: string;
   children: ReactNode;
   resultCount: number;
+  onReset?: () => void;
 }) {
   const mobile = useSyncExternalStore(
     subscribe,
@@ -51,6 +53,11 @@ export function ResponsivePanel({
         <DialogDescription className="pp-filter-help">{description}</DialogDescription>
         <div className="pp-filter-scroll">{children}</div>
         <div className="pp-filter-dialog-footer">
+          {onReset && (
+            <Button variant="outline" onClick={onReset}>
+              Wyczyść
+            </Button>
+          )}
           <DialogClose render={<Button />}>Pokaż {resultCount} ofert</DialogClose>
         </div>
       </DialogContent>

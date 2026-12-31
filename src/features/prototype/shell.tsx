@@ -203,7 +203,7 @@ export function Shell() {
       ) : (
         <>
           <header className="bg-background/95 shadow-[var(--gui-divider-bottom-shadow)] backdrop-blur supports-[backdrop-filter]:bg-background/80">
-            <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-5 lg:px-8">
+            <div className="dr-bar flex h-16 items-center justify-between gap-4">
               <Link
                 className="flex items-center gap-2.5 text-base font-semibold tracking-[var(--gui-tracking-s)]"
                 to="/"
@@ -221,14 +221,6 @@ export function Shell() {
                     {item.label}
                   </Link>
                 ))}
-                {(!person || person.role === "employer") && (
-                  <Link
-                    className="dr-cta"
-                    to="/auth/sign-in?audience=employer&next=/app/oferty/nowa"
-                  >
-                    Dodaj ogłoszenie
-                  </Link>
-                )}
                 {person ? (
                   <div className="flex items-center gap-[var(--gui-space-xs)] sm:gap-[var(--gui-space-m)]">
                     {person.role === "candidate" && (
@@ -247,14 +239,8 @@ export function Shell() {
                         </Link>
                       </>
                     )}
-                    <Link
-                      to="/app"
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "lg" }),
-                        "text-sm font-medium max-sm:min-h-10 max-sm:px-[var(--gui-space-xs)] max-sm:text-sm",
-                      )}
-                    >
-                      Moje konto
+                    <Link to="/app" className="dr-navlink">
+                      Zaloguj się
                     </Link>
                     <Link
                       className={cn(
@@ -270,16 +256,20 @@ export function Shell() {
                   </div>
                 ) : (
                   <>
-                    <Link
-                      to="/auth/sign-in?audience=candidate"
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "lg" }),
-                        "text-sm font-medium max-sm:min-h-10 max-sm:px-[var(--gui-space-xs)] max-sm:text-sm",
-                      )}
-                    >
-                      Wybierz osobę
+                    <Link to="/auth/sign-in?audience=candidate" className="dr-navlink">
+                      Zaloguj się
                     </Link>
                   </>
+                )}
+                {(!person || person.role === "employer") && (
+                  <span className="dimple dr-cta-slot">
+                    <Link
+                      className="dr-cta"
+                      to="/auth/sign-in?audience=employer&next=/app/oferty/nowa"
+                    >
+                      Dodaj ogłoszenie
+                    </Link>
+                  </span>
                 )}
               </nav>
             </div>
@@ -288,7 +278,7 @@ export function Shell() {
             {content}
           </main>
           <footer className="dr-footer">
-            <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-12 sm:grid-cols-2 lg:px-8">
+            <div className="dr-bar grid gap-10 py-12 sm:grid-cols-2">
               <div>
                 <p className="text-xl">
                   <Logo />

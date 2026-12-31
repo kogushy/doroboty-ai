@@ -10,5 +10,5 @@ export function pinWall(
   canvas: HTMLCanvasElement,
   hero: HTMLElement,
   slot: HTMLElement | null,
-  options: { lost?: () => void },
+  options: { lost?: () => void; flat?: boolean; unit?: number; fade?: number },
 ): PinWallApi | null;

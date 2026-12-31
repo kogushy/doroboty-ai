@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Users, MapPin, BriefcaseBusiness, Bookmark } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Search, ArrowRight, Monitor, X } from "lucide-react";
@@ -9,6 +9,7 @@ import { SalaryFact } from "@/features/jobs/salary-fact";
 import { functionLabels } from "@/features/jobs/presentation";
 import { CompanyLogo } from "@/features/jobs/company-logo";
 import { PinHero } from "@/features/public/pin-hero";
+import { PromoBanner } from "@/features/public/promo-banner";
 import { JobCard } from "@/features/jobs/job-card";
 import { JobFiltersForm } from "@/features/jobs/job-filters";
 import { JobPagination } from "@/features/jobs/job-pagination";
@@ -26,6 +27,25 @@ import { usePrototype } from "./store";
 import { currentPerson, publishedJobs } from "./model";
 import { NotFound } from "./shell";
 import { cn } from "@/lib/utils";
+
+function offersWord(count: number) {
+  if (count === 1) return "oferta";
+  const tens = count % 100;
+  return count % 10 >= 2 && count % 10 <= 4 && (tens < 12 || tens > 14) ? "oferty" : "ofert";
+}
+
+function chipLabel(key: string, value: string) {
+  if (key === "salaryMin") return `od ${Number(value).toLocaleString("pl-PL")} zł`;
+  if (key === "salaryMax") return `do ${Number(value).toLocaleString("pl-PL")} zł`;
+  const labels: Record<string, Record<string, string>> = {
+    category: categoryLabels,
+    function: functionLabels,
+    remote: remoteLabels,
+    seniority: seniorityLabels,
+    contract: contractLabels,
+  };
+  return labels[key]?.[value] ?? value;
+}
 
 function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -125,13 +145,18 @@ export function JobsPage() {
     else next.delete(key);
     setParams(next);
   }
-  function removeFilter(key: string) {
-    const keys = Object.entries(filters)
-      .filter(([name, value]) => name !== "page" && value)
-      .map(([name]) => name);
-    const index = keys.indexOf(key);
-    pendingChipFocus.current = keys[index + 1] ?? keys[index - 1] ?? "results";
-    change(key, "");
+  const chips = Object.entries(filters)
+    .filter(([name, value]) => name !== "page" && value)
+    .flatMap(([key, value]) =>
+      String(value)
+        .split(key === "query" ? "\n" : ",")
+        .map((item) => ({ key, value: item, id: `${key}:${item}` })),
+    );
+  function removeFilter(chip: (typeof chips)[number]) {
+    const index = chips.findIndex((x) => x.id === chip.id);
+    pendingChipFocus.current = chips[index + 1]?.id ?? chips[index - 1]?.id ?? "results";
+    const rest = chips.filter((x) => x.key === chip.key && x.id !== chip.id);
+    change(chip.key, rest.map((x) => x.value).join(","));
   }
   function reset() {
     setParams(view === "map" ? { view: "map" } : {});
@@ -204,23 +229,24 @@ export function JobsPage() {
                 defaultValue={filters.location ?? ""}
               >
                 <option value="">Cała Polska</option>
-                {[...new Set([...locations, ...(filters.location ? [filters.location] : [])])].map(
-                  (x) => (
-                    <option key={x}>{x}</option>
-                  ),
+                {filters.location && !locations.includes(filters.location) && (
+                  <option value={filters.location}>{filters.location.split(",").join(", ")}</option>
                 )}
+                {locations.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
               </select>
             </label>
             <span className="dimple">
               <Button type="submit" className="pp-search-submit btn">
-                Szukaj <ArrowRight className="pp-icon" />
+                Szukaj
               </Button>
             </span>
           </form>
           <div className="pp-category-tabs" aria-label="Kategorie ofert">
             {(
               [
-                ["", "Wszystkie oferty", ""],
+                ["", "Wszystkie", ""],
                 ["build", "Build", "Twórz AI"],
                 ["apply", "Apply", "Wdrażaj AI"],
                 ["lead", "Lead", "Wyznaczaj kierunek"],
@@ -248,10 +274,11 @@ export function JobsPage() {
         <div className="pp-filter-position">
           <ResponsivePanel
             title="Filtry"
-            description="Wyniki zmieniają się od razu. W każdej grupie wybierz jeden warunek."
+            description="Wyniki zmieniają się od razu."
+            onReset={reset}
             resultCount={jobs.length}
           >
-            <JobFiltersForm filters={filters} onChange={change} onReset={reset} />
+            <JobFiltersForm jobs={all} filters={filters} onChange={change} onReset={reset} />
           </ResponsivePanel>
         </div>
         <div className="pp-results-column">
@@ -260,10 +287,11 @@ export function JobsPage() {
               <h2 ref={resultsHeading} tabIndex={-1}>
                 Oferty pracy
               </h2>
-              <span role="status">{jobs.length}</span>
+              <span role="status">
+                {jobs.length} {offersWord(jobs.length)}
+              </span>
             </div>
             <div className="pp-results-controls">
-              <span className="pp-sort-label">Najnowsze</span>
               <Link
                 className="pp-view-link"
                 aria-current={view === "list" ? "page" : undefined}
@@ -280,24 +308,22 @@ export function JobsPage() {
               </Link>
             </div>
           </div>
-          {Object.entries(filters).some(([k, v]) => k !== "page" && v) && (
+          {chips.length > 0 && (
             <div className="pp-active-filters">
-              {Object.entries(filters)
-                .filter(([k, v]) => k !== "page" && v)
-                .map(([key, value]) => (
-                  <button
-                    className="pp-filter-chip"
-                    key={key}
-                    aria-label={`Usuń filtr: ${value}`}
-                    ref={(element) => {
-                      if (element) chipButtons.current.set(key, element);
-                      else chipButtons.current.delete(key);
-                    }}
-                    onClick={() => removeFilter(key)}
-                  >
-                    {String(value)} <X className="pp-icon" />
-                  </button>
-                ))}
+              {chips.map((chip) => (
+                <button
+                  className="pp-filter-chip"
+                  key={chip.id}
+                  aria-label={`Usuń filtr: ${chip.value}`}
+                  ref={(element) => {
+                    if (element) chipButtons.current.set(chip.id, element);
+                    else chipButtons.current.delete(chip.id);
+                  }}
+                  onClick={() => removeFilter(chip)}
+                >
+                  {chipLabel(chip.key, chip.value)} <X className="pp-icon" />
+                </button>
+              ))}
               <button className="pp-text-button" onClick={reset}>
                 Wyczyść
               </button>
@@ -309,21 +335,43 @@ export function JobsPage() {
             ) : (
               <>
                 <div className="pp-job-list">
-                  {pagination.items.map((job) => (
-                    <JobCard key={job.id} job={job} saved={savedIds?.has(job.id)} />
+                  {pagination.items.map((job, index) => (
+                    <Fragment key={job.id}>
+                      <JobCard job={job} saved={savedIds?.has(job.id)} />
+                      {index === Math.min(1, pagination.items.length - 1) &&
+                        (!person || person.role === "employer") && <PromoBanner />}
+                    </Fragment>
                   ))}
                 </div>
                 <JobPagination pagination={pagination} filters={filters} />
               </>
             )
           ) : (
-            <div className="pp-empty-state">
-              <span className="pp-empty-mark">
-                <Search className="pp-icon" />
-              </span>
-              <h3>Brak ofert dla tych filtrów</h3>
+            <div className="dr-empty">
+              <svg viewBox="0 0 208 96" aria-hidden="true">
+                {[4, 72, 140].map((x) => (
+                  <g key={x}>
+                    <rect className="card" x={x} y="8" width="64" height="80" rx="8" />
+                    <rect className="bar" x={x + 10} y="22" width="36" height="6" rx="3" />
+                    <rect className="bar" x={x + 10} y="40" width="44" height="10" rx="3" />
+                    <rect className="bar" x={x + 10} y="68" width="24" height="6" rx="3" />
+                  </g>
+                ))}
+              </svg>
+              <h3>
+                {filters.category
+                  ? `Brak ofert w ${categoryLabels[filters.category]}`
+                  : "Brak ofert dla tych filtrów"}
+              </h3>
               <p>Wyczyść część kryteriów i spróbuj ponownie.</p>
-              <Button onClick={reset}>Pokaż wszystkie oferty</Button>
+              <div>
+                <Button onClick={reset}>Wyczyść filtry</Button>
+                {filters.category && (
+                  <Button variant="outline" onClick={() => change("category", "")}>
+                    Pokaż wszystkie kategorie
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </div>
